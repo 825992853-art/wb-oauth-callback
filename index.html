@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>济世文创办公协同助手 · OAuth 授权回调页</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f6f8fa; color: #1f2328; margin: 0; padding: 40px 16px; }
+    .card { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .sub { color: #656d76; font-size: 14px; margin: 0 0 20px; }
+    .box { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 8px; padding: 14px; word-break: break-all; font-family: Consolas, monospace; font-size: 13px; margin: 14px 0; }
+    .ok { color: #1a7f37; font-weight: 600; }
+    .err { color: #cf222e; font-weight: 600; }
+    button { background: #0969da; color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+    button:hover { background: #0550ae; }
+    #tip { margin-left: 10px; font-size: 13px; color: #1a7f37; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>济世文创办公协同助手</h1>
+    <p class="sub">杭州济世文化创意有限公司内部办公协同工具 · OAuth 2.1 静态授权回调页</p>
+    <div id="status">正在检测回调参数...</div>
+    <div id="actions" style="display:none; margin-top: 16px;">
+      <button id="copyBtn" type="button">复制完整回调链接</button>
+      <span id="tip"></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var error = params.get("error");
+      var errorDesc = params.get("error_description") || "";
+      var statusEl = document.getElementById("status");
+      var actionsEl = document.getElementById("actions");
+      if (error) {
+        statusEl.innerHTML = '<p class="err">授权未完成：' + error.replace(/</g, "&lt;") + '</p><p>' + errorDesc.replace(/</g, "&lt;") + '</p>';
+      } else if (code) {
+        statusEl.innerHTML = '<p class="ok">已收到 WorkBuddy OAuth 授权回调！</p><p>请点击下方按钮复制完整回调链接，粘贴回本机授权脚本（wb_openapi_auth.ps1）即可完成加密保存。</p><div class="box">' + window.location.href.replace(/</g, "&lt;") + '</div>';
+        actionsEl.style.display = "block";
+        document.getElementById("copyBtn").onclick = function () {
+          navigator.clipboard.writeText(window.location.href).then(function () {
+            document.getElementById("tip").textContent = "已复制，请切回 PowerShell 窗口粘贴回车。";
+          });
+        };
+      } else {
+        statusEl.innerHTML = '<p>本页面为 <strong>济世文创办公协同助手</strong>（Jishi Office Bridge）的 OAuth 2.1 静态授权回调端点，仅用于企业内部授权码回调，不收集或存储任何用户数据。</p>';
+      }
+    })();
+  </script>
+</body>
+</html>
